@@ -13,6 +13,9 @@ on:
 jobs:
   promptfoo-eval:
     runs-on: ubuntu-latest
+    env:
+      CI: 'true'
+      PROMPTFOO_DISABLE_TELEMETRY: '1'
     defaults:
       run:
         working-directory: packages/ai-evals
@@ -20,9 +23,9 @@ jobs:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
         with:
-          node-version: '20'
+          node-version: '22'
       - run: npm install
-      - run: npm run eval:ci
+      - run: npx promptfoo eval --no-cache --no-progress-bar -o results.json
       - uses: actions/upload-artifact@v4
         if: always()
         with:

@@ -4,11 +4,12 @@
   "private": true,
   "description": "Automated LLM evaluation and prompt-injection checks for a Flip.ro shopping assistant",
   "scripts": {
-    "eval": "npx promptfoo@latest eval --no-cache",
-    "eval:ci": "npx promptfoo@latest eval --no-cache --output results.json"
+    "eval": "promptfoo eval --no-cache",
+    "eval:ci": "promptfoo eval --no-cache -o results.json"
   },
   "devDependencies": {
     "promptfoo": "^0.103.0",
+    "tsx": "^4.19.0",
     "typescript": "^5.7.0"
   }
 }
