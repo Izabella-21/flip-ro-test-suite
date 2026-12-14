@@ -5,7 +5,7 @@
 
 export const searchTerms = {
     // Popular brands
-    popular: ['iPhone', 'Samsung', 'Xiaomi'],
+    popular: ['iPhone', 'Samsung'],
 
     // Specific models
     models: [

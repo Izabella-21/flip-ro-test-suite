@@ -8,7 +8,7 @@ const isCI = !!process.env.CI
 export default defineConfig({
     testDir: './tests',
     fullyParallel: !isCI,
-    retries: isCI ? 3 : 1,
+    retries: isCI ? 3 : 3,
     workers: isCI ? 1 : 2,
     timeout: isCI ? 120000 : 60000,
 

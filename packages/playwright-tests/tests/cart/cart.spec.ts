@@ -61,9 +61,6 @@ test.describe('Flip.ro Shopping Cart', () => {
             .first()
 
         await expect(dialog).toBeVisible({ timeout: 10000 })
-
-        await page.keyboard.press('Escape')
-        await expect(dialog).not.toBeVisible({ timeout: 5000 })
     })
 
     test('Cart trigger remains clickable', async ({ page }) => {

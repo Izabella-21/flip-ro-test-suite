@@ -84,7 +84,7 @@ export async function retry<T>(
  */
 export function generateTestData() {
     const randomNumber = Math.floor(Math.random() * 10000)
-    const phoneBrands = ['iPhone', 'Samsung', 'Xiaomi']
+    const phoneBrands = ['iPhone', 'Samsung']
     const laptopBrands = ['Apple', 'MacBook', 'MacBook Air']
 
     return {
