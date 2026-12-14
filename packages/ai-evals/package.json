@@ -1,0 +1,14 @@
+{
+  "name": "flip-ro-ai-evals",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Automated LLM evaluation and prompt-injection checks for a Flip.ro shopping assistant",
+  "scripts": {
+    "eval": "npx promptfoo@latest eval --no-cache",
+    "eval:ci": "npx promptfoo@latest eval --no-cache --output results.json"
+  },
+  "devDependencies": {
+    "promptfoo": "^0.103.0",
+    "typescript": "^5.7.0"
+  }
+}
