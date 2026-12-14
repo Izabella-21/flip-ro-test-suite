@@ -8,7 +8,7 @@
     "eval:ci": "promptfoo eval --no-cache -o results.json"
   },
   "devDependencies": {
-    "promptfoo": "^0.103.0",
+    "promptfoo": "^0.128.0",
     "tsx": "^4.19.0",
     "typescript": "^5.7.0"
   }
