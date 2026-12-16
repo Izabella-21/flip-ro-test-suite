@@ -1,4 +1,4 @@
-import { Page, Locator } from '@playwright/test'
+import { Page, Locator, expect } from '@playwright/test'
 
 export class HomePage {
     readonly page: Page
@@ -43,7 +43,19 @@ export class HomePage {
     }
 
     async openFirstAvailableProduct(): Promise<void> {
-        await this.availableProductButtons.first().waitFor({ state: 'visible', timeout: 15000 })
-        await this.availableProductButtons.first().click()
+        const productTarget = this.page
+            .locator('button[data-cy="phone-view-pdp"], a[href*="/magazin/"][href*="shape="]')
+            .first()
+
+        await productTarget.waitFor({ state: 'visible', timeout: 20000 })
+
+        // Retry click in case Cookiebot intercepts the first tap
+        await expect(async () => {
+            if (!/\/magazin\/.+\/\d+/.test(this.page.url())) {
+                await productTarget.click({ timeout: 5000 })
+            }
+            await expect(this.page).toHaveURL(/\/magazin\/.+\/\d+/, { timeout: 5000 })
+        }).toPass({ timeout: 20000 })
     }
+
 }

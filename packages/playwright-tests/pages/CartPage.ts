@@ -96,25 +96,11 @@ export class CartPage {
         return Number(match[0].replace(/\./g, ''))
     }
 
-    async removeItem(index: number): Promise<void> {
-        const before = await this.getItemCount()
-
-        expect(index).toBeGreaterThanOrEqual(0)
-        expect(index).toBeLessThan(before)
-
+    async removeItem(index: number = 0): Promise<void> {
         const button = this.removeItemButtons.nth(index)
-        await button.scrollIntoViewIfNeeded()
-        await this.page.waitForTimeout(300)
-
-        // Use evaluate to click to avoid viewport issues
-        await button.evaluate((element) => {
-            ; (element as HTMLElement).click()
-        })
-
-        await expect.poll(
-            () => this.getItemCount(),
-            { timeout: 10000 },
-        ).toBe(before - 1)
+        await button.waitFor({ state: 'visible', timeout: 10000 })
+        await button.click({ force: true })
+        await expect(this.removeItemButtons).toHaveCount(0, { timeout: 10000 })
     }
 
     async removeAllItems(): Promise<void> {

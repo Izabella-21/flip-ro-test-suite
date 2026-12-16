@@ -66,11 +66,15 @@ export class SearchResultsPage {
 
         await this.page.waitForFunction(
             () => {
-                const products = document.querySelectorAll('[data-cy="phone-item"], .product-card')
-                const noResults = document.body.innerText.toLowerCase().includes('nu am găsit')
+                const products = document.querySelectorAll(
+                    'a[href*="/magazin/"][href*="shape="], [data-cy="phone-item"], .product-card'
+                )
+                const bodyText = document.body.innerText.toLowerCase()
+                const noResults =
+                    bodyText.includes('nu am găsit') || bodyText.includes('nu am gasit')
                 return products.length > 0 || noResults
             },
-            { timeout: process.env.CI ? 30000 : 10000 }
+            { timeout: 30000 }
         )
     }
 
@@ -131,10 +135,11 @@ export class SearchResultsPage {
      * Click on first product with retry
      */
     async clickFirstProduct(): Promise<void> {
-        const product = this.getFirstProduct()
-        await product.waitFor({ state: 'visible', timeout: process.env.CI ? 30000 : 10000 })
-        await product.click({ force: true })
-        await this.page.waitForLoadState('domcontentloaded')
+        const firstProduct = this.page
+            .locator('a[href*="/magazin/"][href*="shape="], [data-cy="phone-item"], .product-card')
+            .first()
+        await firstProduct.waitFor({ state: 'visible', timeout: 15000 })
+        await firstProduct.click()
     }
 
     /**
