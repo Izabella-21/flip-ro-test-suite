@@ -7,6 +7,7 @@ const isCI = !!process.env.CI
 
 export default defineConfig({
     testDir: './tests',
+    globalSetup: require.resolve('./global-setup'),
     fullyParallel: !isCI,
     retries: isCI ? 3 : 3,
     workers: isCI ? 1 : 2,

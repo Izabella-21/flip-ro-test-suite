@@ -1,5 +1,4 @@
 import { Page, Locator } from '@playwright/test'
-import { retry } from '../utils/helpers'
 
 /**
  * Page Object for Flip.ro search results page

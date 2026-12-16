@@ -1,18 +1,14 @@
-import { test, expect, Page } from '@playwright/test'
+import { test, expect } from '@playwright/test'
+import { HomePage } from '../../pages/HomePage'
 import { handleCookiePopup } from '../../utils/cookie-helper'
 
-/**
- * Test Suite: Flip.ro Homepage
- * Tests the main landing page functionality
- * 
- * @tags smoke, homepage, critical
- */
-
 test.describe('Flip.ro Homepage', () => {
+    let homePage: HomePage
 
     test.beforeEach(async ({ page }) => {
-        await page.goto('/')
         await handleCookiePopup(page)
+        homePage = new HomePage(page)
+        await homePage.goto()
     })
 
     test('@smoke - Homepage loads successfully', async ({ page }) => {
@@ -20,18 +16,25 @@ test.describe('Flip.ro Homepage', () => {
         await expect(page.locator('body')).toBeVisible()
     })
 
-    test('Search input is visible and interactive', async ({ page }) => {
-        const pageContent = await page.locator('body').innerText()
-        expect(pageContent.length).toBeGreaterThan(0)
+    test('Search input is visible and interactive', async () => {
+        await homePage.openStorefront()
+        await expect(homePage.searchInput).toBeVisible({ timeout: 15000 })
+        await expect(homePage.searchInput).toBeEditable()
+
+        await expect(async () => {
+            await homePage.searchInput.fill('iPhone')
+            await expect(homePage.searchInput).toHaveValue('iPhone', { timeout: 1000 })
+        }).toPass({ timeout: 10000 })
     })
 
-    test('Main navigation menu is present', async ({ page }) => {
-        await expect(page).toHaveTitle(/Flip/)
+    test('Main navigation menu is present', async () => {
+        await expect(homePage.navMenu).toBeVisible()
+        expect(await homePage.navLinks.count()).toBeGreaterThan(0)
     })
 
-    test('Footer contains important links', async ({ page }) => {
-        const body = page.locator('body')
-        const text = await body.innerText()
-        expect(text.length).toBeGreaterThan(100)
+    test('Footer contains important links', async () => {
+        await homePage.footer.scrollIntoViewIfNeeded()
+        await expect(homePage.footer).toBeVisible()
+        expect(await homePage.footerLinks.count()).toBeGreaterThan(2)
     })
 })

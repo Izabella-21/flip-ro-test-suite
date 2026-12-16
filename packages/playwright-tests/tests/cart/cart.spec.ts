@@ -1,35 +1,15 @@
 import { test, expect, Page } from '@playwright/test'
+import { HomePage } from '../../pages/HomePage'
 import { ProductPage } from '../../pages/ProductPage'
+import { CartPage } from '../../pages/CartPage'
 import { handleCookiePopup } from '../../utils/cookie-helper'
 
-const PRODUCT_URL =
-    '/magazin/apple/telefon-mobil-apple-iphone-15-128gb-black/75267921/?shape=Foarte%20bun'
-
-async function acceptCookies(page: Page): Promise<void> {
+async function addFirstAvailableProduct(page: Page): Promise<string> {
     await handleCookiePopup(page)
 
-    const cookieDialog = page.getByRole('dialog', {
-        name: /Politica de utilizare Cookie-uri/i,
-    })
-
-    if (await cookieDialog.isVisible().catch(() => false)) {
-        const allowAll = cookieDialog.getByRole('button', {
-            name: /Permite toate/i,
-        })
-
-        if (await allowAll.isVisible().catch(() => false)) {
-            await allowAll.click({ force: true })
-            await page.waitForTimeout(500)
-        }
-    }
-}
-
-async function addSingleProduct(page: Page): Promise<void> {
-    await page.goto(`https://flip.ro${PRODUCT_URL}`, {
-        waitUntil: 'domcontentloaded',
-    })
-
-    await acceptCookies(page)
+    const homePage = new HomePage(page)
+    await homePage.goto()
+    await homePage.openFirstAvailableProduct()
 
     const productPage = new ProductPage(page)
     await productPage.productTitle.waitFor({
@@ -37,23 +17,51 @@ async function addSingleProduct(page: Page): Promise<void> {
         timeout: 15000,
     })
 
+    const title = (await productPage.getProductTitle()).trim()
     await productPage.clickAddToCartButton()
-    await page.waitForTimeout(2000)
+
+    return title
+}
+
+async function openCartDrawer(page: Page, cartPage: CartPage): Promise<void> {
+    const accessoryModal = page
+        .locator('[role="dialog"]')
+        .filter({ hasText: /Iti mai recomandam si:/i })
+        .first()
+
+    if (await accessoryModal.isVisible().catch(() => false)) {
+        await page.keyboard.press('Escape')
+        await expect(accessoryModal).not.toBeVisible({ timeout: 5000 })
+    }
+
+    if (!(await cartPage.cartDrawer.isVisible())) {
+        const cartTrigger = page.locator('[data-cy="navbar-cart"]').first()
+        await cartTrigger.scrollIntoViewIfNeeded()
+        await cartTrigger.click()
+    }
+
+    await cartPage.waitForCartLoad()
 }
 
 test.describe('Flip.ro Shopping Cart', () => {
-    test('Cart badge updates after adding a product', async ({ page }) => {
-        await addSingleProduct(page)
+    test('Cart badge and drawer update after adding a product', async ({ page }) => {
+        await addFirstAvailableProduct(page)
 
         const cartTrigger = page.locator('[data-cy="navbar-cart"]').first()
         await cartTrigger.waitFor({ state: 'visible', timeout: 15000 })
-
         await expect(cartTrigger).toContainText(/1/i)
         await expect(cartTrigger).toContainText(/Cosul meu/i)
+
+        const cartPage = new CartPage(page)
+        await openCartDrawer(page, cartPage)
+
+        expect(await cartPage.getItemCount()).toBe(1)
+        expect((await cartPage.getItemNames()).length).toBeGreaterThan(0)
+        expect(await cartPage.getSubtotal()).toBeGreaterThan(0)
     })
 
     test('Accessory recommendation dialog appears after add to cart', async ({ page }) => {
-        await addSingleProduct(page)
+        await addFirstAvailableProduct(page)
 
         const dialog = page
             .locator('[role="dialog"]')
@@ -63,14 +71,15 @@ test.describe('Flip.ro Shopping Cart', () => {
         await expect(dialog).toBeVisible({ timeout: 10000 })
     })
 
-    test('Cart trigger remains clickable', async ({ page }) => {
-        await addSingleProduct(page)
+    test('Item can be removed from cart drawer and drawer can be closed', async ({ page }) => {
+        await addFirstAvailableProduct(page)
 
-        const cartTrigger = page.locator('[data-cy="navbar-cart"]').first()
-        await cartTrigger.scrollIntoViewIfNeeded()
-        await cartTrigger.click({ force: true })
+        const cartPage = new CartPage(page)
+        await openCartDrawer(page, cartPage)
 
-        await expect(cartTrigger).toBeVisible()
-        await expect(cartTrigger).toContainText(/Cosul meu/i)
+        await cartPage.removeItem(0)
+        expect(await cartPage.getItemCount()).toBe(0)
+
+        await cartPage.closeCart()
     })
 })

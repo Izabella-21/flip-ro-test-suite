@@ -29,7 +29,7 @@ export class ProductPage {
         this.productPrice = page.locator('#pdp-price-value').first()
         this.newPrice = page.locator('#pdp-price-new-value').first()
         this.savings = page.locator('#pdp-price-save-value').first()
-        this.condition = page.locator('#pdp-shape-value')
+        this.condition = page.getByText(/^Aspect:\s*.+/i).first()
 
         this.description = page.locator('#pdp-description')
         this.specifications = page.locator('#pdp-specs')
@@ -44,7 +44,7 @@ export class ProductPage {
     async waitForPageLoad(): Promise<void> {
         await this.productTitle.waitFor({
             state: 'visible',
-            timeout: process.env.CI ? 45000 : 10000
+            timeout: process.env.CI ? 45000 : 20000
         })
         await this.page.waitForLoadState('domcontentloaded')
         await this.page.waitForTimeout(1000)
@@ -58,35 +58,45 @@ export class ProductPage {
     }
 
     /**
-     * Internal helper to parse Flip.ro price format
-     * Example: "1.42999" → 1429.99
+     * Internal helper to extract integer + optional <sup> cents from Flip.ro price elements
+     * Example: "1.429<sup>99</sup> LEI" → 1429.99, "1.500 LEI" → 1500
      */
-    private parseFlipPrice(priceText: string): number {
-        if (!priceText) return 0
-        const match = priceText.match(/([\d.,]+)/)
+    private async extractFlipPrice(priceLocator: Locator): Promise<number> {
+        const text = (await priceLocator.textContent()) || ''
+        if (!text) return 0
+
+        const supLocator = priceLocator.locator('sup').first()
+        const hasSup = (await supLocator.count()) > 0
+
+        if (hasSup) {
+            const supText = ((await supLocator.textContent()) || '').replace(/\D/g, '')
+            const mainText = text.replace(supText, '').replace(/\D/g, '')
+            return supText ? parseFloat(`${mainText}.${supText}`) : Number(mainText)
+        }
+
+        // Fallback if formatted with comma/dot or whole number without <sup>
+        const match = text.match(/[\d.,]+/)
         if (!match) return 0
-        const cleaned = match[1].replace(/\./g, '').replace(',', '.')
-        const noDots = cleaned.replace(/\./g, '')
-        if (noDots.length <= 2) return parseFloat(noDots)
-        const integerPart = noDots.slice(0, -2)
-        const decimalPart = noDots.slice(-2)
-        return parseFloat(`${integerPart}.${decimalPart}`)
+
+        if (match[0].includes(',')) {
+            return parseFloat(match[0].replace(/\./g, '').replace(',', '.'))
+        }
+
+        return Number(match[0].replace(/\./g, ''))
     }
 
     /**
      * Get current product price
      */
     async getProductPrice(): Promise<number> {
-        const priceText = await this.productPrice.textContent() || ''
-        return this.parseFlipPrice(priceText)
+        return this.extractFlipPrice(this.productPrice)
     }
 
     /**
      * Get new product price (original price)
      */
     async getNewPrice(): Promise<number> {
-        const priceText = await this.newPrice.textContent() || ''
-        return this.parseFlipPrice(priceText)
+        return this.extractFlipPrice(this.newPrice)
     }
 
     /**
@@ -102,7 +112,8 @@ export class ProductPage {
      * Get product condition
      */
     async getProductCondition(): Promise<string> {
-        return await this.condition.textContent() || ''
+        const rawText = (await this.condition.textContent()) || ''
+        return rawText.replace(/^Aspect:\s*/i, '').trim()
     }
 
     /**

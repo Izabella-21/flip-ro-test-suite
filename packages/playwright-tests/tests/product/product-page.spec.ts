@@ -8,13 +8,17 @@ test.describe('Flip.ro Product Page', () => {
     let productPage: ProductPage
 
     test.beforeEach(async ({ page }) => {
-        await page.goto('/')
         await handleCookiePopup(page)
+        await page.goto('/', { waitUntil: 'domcontentloaded' })
         searchResults = new SearchResultsPage(page)
 
         await searchResults.searchFor('iPhone')
         await searchResults.waitForResults()
         await searchResults.clickFirstProduct()
+        await page.waitForURL(/\/magazin\/.+\/\d+/, {
+            timeout: 20000,
+            waitUntil: 'commit',
+        })
 
         productPage = new ProductPage(page)
         await productPage.waitForPageLoad()

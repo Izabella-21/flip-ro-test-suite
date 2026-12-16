@@ -42,22 +42,6 @@ export class CartPage {
         this.checkoutButton = this.cartDrawer.locator('[data-cy="s-cart-next-step"]').first()
     }
 
-    private parsePrice(text: string): number {
-        const match = text.match(/[\d.,]+/)
-
-        if (!match) return 0
-
-        const digits = match[0].replace(/\D/g, '')
-
-        if (digits.length <= 2) {
-            return Number(digits)
-        }
-
-        return Number(
-            `${digits.slice(0, -2)}.${digits.slice(-2)}`,
-        )
-    }
-
     async waitForCartLoad(): Promise<void> {
         // Wait for cart drawer (headlessui panel) to be visible
         await expect(this.cartDrawer).toBeVisible({
@@ -90,17 +74,26 @@ export class CartPage {
     }
 
     async getSubtotal(): Promise<number> {
-        const priceText = await this.subtotalPrice.textContent() || ''
-        // Extract numbers including those in superscript tags
-        // Format is "2.429<sup>98</sup> LEI" which comes through as "2.42998 LEI"
-        const match = priceText.match(/[\d.,]+/)
+        const text = (await this.subtotalPrice.textContent()) || ''
+        if (!text) return 0
+
+        const supLocator = this.subtotalPrice.locator('sup').first()
+        const hasSup = (await supLocator.count()) > 0
+
+        if (hasSup) {
+            const supText = ((await supLocator.textContent()) || '').replace(/\D/g, '')
+            const mainText = text.replace(supText, '').replace(/\D/g, '')
+            return supText ? parseFloat(`${mainText}.${supText}`) : Number(mainText)
+        }
+
+        const match = text.match(/[\d.,]+/)
         if (!match) return 0
 
-        const digits = match[0].replace(/\D/g, '')
-        if (digits.length <= 2) return Number(digits)
+        if (match[0].includes(',')) {
+            return parseFloat(match[0].replace(/\./g, '').replace(',', '.'))
+        }
 
-        // Assuming format: 242998 should become 2429.98
-        return Number(`${digits.slice(0, -2)}.${digits.slice(-2)}`)
+        return Number(match[0].replace(/\./g, ''))
     }
 
     async removeItem(index: number): Promise<void> {
