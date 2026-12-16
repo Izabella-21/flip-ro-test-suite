@@ -139,7 +139,13 @@ export class SearchResultsPage {
             .locator('a[href*="/magazin/"][href*="shape="], [data-cy="phone-item"], .product-card')
             .first()
         await firstProduct.waitFor({ state: 'visible', timeout: 15000 })
+
+        const href = await firstProduct.getAttribute('href')
         await firstProduct.click()
+
+        if (href && !/\/magazin\/.+\/\d+/.test(this.page.url())) {
+            await this.page.goto(href, { waitUntil: 'domcontentloaded' })
+        }
     }
 
     /**

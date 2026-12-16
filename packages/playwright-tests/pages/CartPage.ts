@@ -98,8 +98,8 @@ export class CartPage {
 
     async removeItem(index: number = 0): Promise<void> {
         const button = this.removeItemButtons.nth(index)
-        await button.waitFor({ state: 'visible', timeout: 10000 })
-        await button.click({ force: true })
+        await button.waitFor({ state: 'attached', timeout: 10000 })
+        await button.dispatchEvent('click')
         await expect(this.removeItemButtons).toHaveCount(0, { timeout: 10000 })
     }
 

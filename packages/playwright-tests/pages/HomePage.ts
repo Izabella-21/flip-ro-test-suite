@@ -43,13 +43,14 @@ export class HomePage {
     }
 
     async openFirstAvailableProduct(): Promise<void> {
+        await this.openStorefront()
+
         const productTarget = this.page
-            .locator('button[data-cy="phone-view-pdp"], a[href*="/magazin/"][href*="shape="]')
+            .locator('a[href*="/magazin/"][href*="shape="], button[data-cy="phone-view-pdp"]')
             .first()
 
         await productTarget.waitFor({ state: 'visible', timeout: 20000 })
 
-        // Retry click in case Cookiebot intercepts the first tap
         await expect(async () => {
             if (!/\/magazin\/.+\/\d+/.test(this.page.url())) {
                 await productTarget.click({ timeout: 5000 })

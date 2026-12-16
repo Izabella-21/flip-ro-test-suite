@@ -14,13 +14,8 @@ test.describe('Flip.ro Product Page', () => {
 
         await searchResults.searchFor('iPhone')
         await searchResults.waitForResults()
-
-        await expect(async () => {
-            if (!/\/magazin\/.+\/\d+/.test(page.url())) {
-                await searchResults.clickFirstProduct()
-            }
-            await expect(page).toHaveURL(/\/magazin\/.+\/\d+/, { timeout: 5000 })
-        }).toPass({ timeout: 20000 })
+        await searchResults.clickFirstProduct()
+        await expect(page).toHaveURL(/\/magazin\/.+\/\d+/, { timeout: 15000 })
 
         productPage = new ProductPage(page)
         await productPage.waitForPageLoad()
