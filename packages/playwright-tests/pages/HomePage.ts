@@ -26,12 +26,23 @@ export class HomePage {
 
     async goto(): Promise<void> {
         await this.page.goto('/', { waitUntil: 'domcontentloaded' })
+
+        for (let attempt = 0; attempt < 3; attempt++) {
+            const title = await this.page.title()
+            if (!title.includes('429')) break
+            await this.page.waitForTimeout(3000 * (attempt + 1))
+            await this.page.reload({ waitUntil: 'domcontentloaded' })
+        }
     }
 
     async openStorefront(): Promise<void> {
         if (await this.goToStoreButton.isVisible().catch(() => false)) {
             await this.goToStoreButton.click()
-            await this.page.waitForLoadState('domcontentloaded')
+            await this.page.waitForURL(/\/magazin/, { timeout: 15000 }).catch(async () => {
+                await this.page.goto('/magazin/', { waitUntil: 'domcontentloaded' })
+            })
+        } else if (!this.page.url().includes('/magazin')) {
+            await this.page.goto('/magazin/', { waitUntil: 'domcontentloaded' })
         }
     }
 

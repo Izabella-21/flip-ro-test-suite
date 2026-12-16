@@ -9,8 +9,8 @@ export default defineConfig({
     testDir: './tests',
     globalSetup: require.resolve('./global-setup'),
     fullyParallel: !isCI,
-    retries: isCI ? 3 : 3,
-    workers: isCI ? 1 : 2,
+    retries: isCI ? 2 : 0,
+    workers: isCI ? 1 : undefined,
     timeout: isCI ? 120000 : 60000,
 
     expect: {

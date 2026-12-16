@@ -33,8 +33,10 @@ test.describe('Flip.ro Homepage', () => {
     })
 
     test('Footer contains important links', async () => {
+        await homePage.openStorefront()
         await homePage.footer.scrollIntoViewIfNeeded()
         await expect(homePage.footer).toBeVisible()
         expect(await homePage.footerLinks.count()).toBeGreaterThan(2)
     })
+
 })
