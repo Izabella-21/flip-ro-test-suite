@@ -1,9 +1,9 @@
 # Flip.ro E2E & AI Quality Automation Suite
 
-[![AI Evals](https://github.com)](https://github.com)
-![Playwright](https://shields.io)
-![Promptfoo](https://shields.io)
-![Node.js](https://shields.io)
+[![AI Evals](https://github.com/Izabella-21/flip-ro-test-suite/actions/workflows/ai-evals.yml/badge.svg)](https://github.com/Izabella-21/flip-ro-test-suite/actions/workflows/ai-evals.yml)
+[![Playwright](https://img.shields.io/badge/Playwright-TypeScript-blue)](https://playwright.dev/)
+[![Promptfoo](https://img.shields.io/badge/Promptfoo-AI%20Evals-orange)](https://www.promptfoo.dev/)
+[![Node.js](https://img.shields.io/badge/Node.js-20+-green)](https://nodejs.org/)
 
 A quality engineering monorepo pairing **Playwright + TypeScript** browser automation with **Promptfoo** AI/LLM evaluation and red-teaming for a refurbished-electronics storefront.
 
